@@ -1,0 +1,10 @@
+[
+  {
+    "name": "Silver Palace (TEST)",
+    "url": "https://wotpack.ru",
+    "repo": "uglymorg/test-promocodes",
+    "branch": "main",
+    "file_path": "codes.json",
+    "blacklist": ["SILVERPALACE"]
+  }
+]
