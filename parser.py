@@ -54,8 +54,8 @@ def fetch_codes(scraper, url, extra_blacklist):
     code_pattern = re.compile(
         r"^([A-Za-z0-9]{4,24})(?:\s*\([^)]*\))?(?:\s*совпадает\s*с\s*[A-Za-z0-9]+)?\s*[\u2014\u2013-]\s*(.+)$"
     )
-    expired_pattern = re.compile(
-        r"(ист[её]к|закончил|работал\s+до|не\s+работает|недействител|достиг\s+максимального)",
+       expired_pattern = re.compile(
+        r"(ист[её]к\b|закончил|работал\s+до|не\s+работает|недействител|достиг\s+максимального)",
         re.IGNORECASE
     )
 
