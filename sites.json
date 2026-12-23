@@ -6,5 +6,13 @@
     "branch": "main",
     "file_path": "codes.json",
     "blacklist": ["SILVERPALACE"]
+  },
+{
+    "name": "Genshin Impact",
+    "url": "https://wotpack.ru/genshin-impact-promokody-na-nojabr-2020-goda/",
+    "repo": "uglymorg/genshin-impact-promocodes",
+    "branch": "main",
+    "file_path": "codes.json",
+    "blacklist": ["GENSHIN", "GENSHINIMPACT"]
   }
 ]
