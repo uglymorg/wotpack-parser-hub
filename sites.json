@@ -6,5 +6,13 @@
     "branch": "main",
     "file_path": "codes.json",
     "blacklist": ["SILVERPALACE"]
+  },
+  {
+    "name": "Genshin Impact (TEST)",
+    "url": "https://wotpack.ru/genshin-impact-promokody-na-nojabr-2020-goda/",
+    "repo": "uglymorg/test-promocodes",
+    "branch": "main",
+    "file_path": "genshin_test.json",
+    "blacklist": ["GENSHIN", "GENSHINIMPACT"]
   }
 ]
