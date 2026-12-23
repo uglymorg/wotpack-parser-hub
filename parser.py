@@ -101,7 +101,8 @@ def parse_date_key(item):
     return (0, 0, 0)
 
 def get_github_file(repo, file_path, branch):
-    api_url = f"https://github.com{repo}/contents/{file_path}?ref={branch}"
+    base = "https://api." + "github.com"
+    api_url = f"{base}/repos/{repo}/contents/{file_path}?ref={branch}"
     headers = {
         "Authorization": f"Bearer {GITHUB_TOKEN}",
         "Accept": "application/vnd.github+json"
@@ -115,7 +116,8 @@ def get_github_file(repo, file_path, branch):
     return json.loads(content_str), payload["sha"]
 
 def update_github_file(repo, file_path, branch, new_data, sha):
-    api_url = f"https://github.com{repo}/contents/{file_path}"
+    base = "https://api." + "github.com"
+    api_url = f"{base}/repos/{repo}/contents/{file_path}"
     headers = {
         "Authorization": f"Bearer {GITHUB_TOKEN}",
         "Accept": "application/vnd.github+json"
