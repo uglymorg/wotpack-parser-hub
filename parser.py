@@ -18,17 +18,17 @@ COMMON_BLACKLIST = {
 
 def add_emoji(reward_text):
     low = reward_text.lower()
-    if any(w in low for w in ["кристалл", "примогем", "нефрит", "полихром", "астрит", "алмаз", "гем"]):
+    if any(w in low for w in ["кристалл", "примогем", "камн", "нефрит", "полихром", "астрит", "алмаз", "гем"]):
         return f"💎 {reward_text}"
-    if any(w in low for w in ["унц", "монет", "кредит", "денни", "мора", "золот", "серебр"]):
+    if any(w in low for w in ["унц", "монет", "кредит", "денни", "мора", "моры", "золот", "серебр"]):
         return f"🪙 {reward_text}"
     if any(w in low for w in ["наука", "том", "опыт", "журнал", "книг", "запис"]):
         return f"📘 {reward_text}"
-    if any(w in low for w in ["закладка", "крутк", "билет", "пропуск", "молитв", "сигнал", "призыв"]):
+    if any(w in low for w in ["закладка", "крутк", "билет", "пропуск", "молитв", "сигнал", "призыв", "судьб"]):
         return f"🎟️ {reward_text}"
     if any(w in low for w in ["сундук", "набор", "ящик", "контейнер"]):
         return f"📦 {reward_text}"
-    if any(w in low for w in ["концентрат", "зелье", "эликсир", "топливо", "смола", "энерги"]):
+    if any(w in low for w in ["концентрат", "зелье", "эликсир", "топливо", "смола", "энерги", "руд"]):
         return f"🧪 {reward_text}"
     if any(w in low for w in ["меч", "оружи", "клинок"]):
         return f"⚔️ {reward_text}"
@@ -50,24 +50,43 @@ def fetch_codes(scraper, url, extra_blacklist):
     found = []
     seen_codes = set()
 
+    # Учитываем регистр (в Геншине бывают коды вроде TsaritsasCallToArms)
+    code_pattern = re.compile(
+        r"^([A-Za-z0-9]{4,24})(?:\s*\([^)]*\))?(?:\s*совпадает\s*с\s*[A-Za-z0-9]+)?\s*[\u2014\u2013-]\s*(.+)$"
+    )
+    expired_pattern = re.compile(
+        r"(ист[её]к|закончил|работал\s+до|не\s+работает|недействител|достиг\s+максимального)",
+        re.IGNORECASE
+    )
+
     for li in soup.find_all("li"):
+        # Пропускаем элементы внутри старых скрытых спойлеров/архивов прошлых лет
+        if li.find_parent(class_=re.compile(r"(spoiler|su-spoiler|lwptoc)", re.IGNORECASE)):
+            continue
+
         text = " ".join(li.get_text(" ", strip=True).split())
-        m = re.search(r"\b([A-Z0-9]{4,22})\s*[\u2014\u2013-]\s*(.+)$", text)
+        m = code_pattern.match(text)
         if not m:
             continue
 
-        code = m.group(1).upper()
+        raw_code = m.group(1)
+        code = raw_code.upper()
         if not re.search(r"[A-Z]", code) or code in blacklist or code in seen_codes:
             continue
         seen_codes.add(code)
 
         rest = m.group(2).strip()
-        expired = bool(re.search(r"ист[её]к", rest, re.IGNORECASE))
+        expired = bool(expired_pattern.search(rest))
         status = "expired" if expired else "active"
 
-        date_match = re.search(r"добавлен\s+(\d{2}\.\d{2}\.\d{2,4})", rest, re.IGNORECASE)
+        # Ищем дату с годом (18.12.26) или без года (18.12)
+        date_match = re.search(r"добавлен\s+(\d{2}\.\d{2})(?:\.(\d{2,4}))?", rest, re.IGNORECASE)
         if date_match:
-            date_str = f"Добавлен {date_match.group(1)}"
+            day_month = date_match.group(1)
+            year = date_match.group(2) if date_match.group(2) else datetime.now().strftime("%y")
+            if len(year) == 4:
+                year = year[2:]
+            date_str = f"Добавлен {day_month}.{year}"
         else:
             date_str = "Архив" if expired else f"Добавлен {datetime.now().strftime('%d.%m.%y')}"
 
@@ -82,7 +101,7 @@ def fetch_codes(scraper, url, extra_blacklist):
                 note = f"Истёк ({note_match.group(1).strip().rstrip('.')})"
 
         found.append({
-            "code": code,
+            "code": raw_code,
             "status": status,
             "date": date_str,
             "rewards": rewards,
@@ -151,23 +170,23 @@ def process_site(scraper, site):
         data = {"updated": "", "codes": []}
         is_new_file = True
 
-    existing = {c["code"]: c for c in data.get("codes", [])}
+    existing = {c["code"].upper(): c for c in data.get("codes", [])}
     changed = is_new_file
 
     scraped_codes = fetch_codes(scraper, site["url"], site.get("blacklist", []))
     print(f"[{name}] Найдено на странице: {len(scraped_codes)} кодов.")
 
     for item in reversed(scraped_codes):
-        code = item["code"]
-        if code not in existing:
+        code_key = item["code"].upper()
+        if code_key not in existing:
             data["codes"].insert(0, item)
             changed = True
-            print(f"[{name}] + Новый код: {code}")
-        elif item["status"] == "expired" and existing[code]["status"] != "expired":
-            existing[code]["status"] = "expired"
-            existing[code]["note"] = item["note"]
+            print(f"[{name}] + Новый код: {item['code']}")
+        elif item["status"] == "expired" and existing[code_key]["status"] != "expired":
+            existing[code_key]["status"] = "expired"
+            existing[code_key]["note"] = item["note"]
             changed = True
-            print(f"[{name}] - Истёк код: {code}")
+            print(f"[{name}] - Истёк код: {item['code']}")
 
     active_list = [c for c in data["codes"] if c["status"] != "expired"]
     expired_list = [c for c in data["codes"] if c["status"] == "expired"]
@@ -179,6 +198,9 @@ def process_site(scraper, site):
         if c["status"] != target_status:
             c["status"] = target_status
             changed = True
+
+    # Ограничиваем архив истекших до последних 10 штук, чтобы файл не раздувался
+    expired_list = expired_list[:10]
 
     new_order = active_list + expired_list
     if new_order != data["codes"]:
