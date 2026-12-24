@@ -45,6 +45,11 @@ def fetch_codes(scraper, url, extra_blacklist):
     soup = BeautifulSoup(resp.text, "html.parser")
     for bad in soup(["script", "style", "nav", "footer", "header"]):
         bad.decompose()
+    for hdr in soup.find_all(["h2", "h3"]):
+        if "устаревш" in hdr.get_text().lower():
+            for sib in list(hdr.find_next_siblings()):
+                sib.decompose()
+            hdr.decompose()
 
     blacklist = COMMON_BLACKLIST.union({b.upper() for b in extra_blacklist})
     found = []
@@ -89,6 +94,9 @@ def fetch_codes(scraper, url, extra_blacklist):
             date_str = f"Добавлен {day_month}.{year}"
         else:
             date_str = "Архив" if expired else f"Добавлен {datetime.now().strftime('%d.%m.%y')}"
+        is_perm = bool(re.search(r"(постоянн|бессрочн)", rest, re.IGNORECASE))
+        if is_perm and not date_match:
+            date_str = "Постоянный"
 
         raw_rewards = re.split(r"\s*\(", rest, maxsplit=1)[0].strip().rstrip(".")
         parts = [p.strip() for p in raw_rewards.split(",") if p.strip()]
@@ -191,10 +199,10 @@ def process_site(scraper, site):
     active_list = [c for c in data["codes"] if c["status"] != "expired"]
     expired_list = [c for c in data["codes"] if c["status"] == "expired"]
 
-    active_list.sort(key=parse_date_key, reverse=True)
+    active_list.sort(key=lambda x: (x.get("date") != "Постоянный", parse_date_key(x)), reverse=True)
 
     for idx, c in enumerate(active_list):
-        target_status = "new" if idx == 0 else "active"
+        target_status = "new" if (idx == 0 and c.get("date") != "Постоянный") else "active"
         if c["status"] != target_status:
             c["status"] = target_status
             changed = True
