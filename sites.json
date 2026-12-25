@@ -29,6 +29,6 @@
     "repo": "uglymorg/Honkai-Star-Rail-Promocodes",
     "branch": "main",
     "file_path": "codes.json",
-    "blacklist": ["ZENLESS", "ZENLESSZONEZERO", "ZZZ"]
+    "blacklist": ["HONKAI", "STARRAIL", "HONKAISTARRAIL", "HSR"]
     }
 ]
