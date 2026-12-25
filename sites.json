@@ -30,4 +30,5 @@
     "branch": "main",
     "file_path": "codes.json",
     "blacklist": ["ZENLESS", "ZENLESSZONEZERO", "ZZZ"]
+    }
 ]
